@@ -6,6 +6,11 @@ on:
     - cron: '50 5 13 3 *'
       timezone: America/New_York
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: Simulate one missing release and fail to test GitHub notifications
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -16,6 +21,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Send a labeled missing-release test alert
+        if: github.event_name == 'workflow_dispatch' && inputs.test_alert
+        run: python3 check.py --test-alert
       - name: Verify published calendar
         run: |
           if [ "${GITHUB_EVENT_NAME}" = workflow_dispatch ]; then

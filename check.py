@@ -48,7 +48,7 @@ def inspect(feed, check, now):
     return problems
 
 
-def fixture_test(check):
+def fixture_test(check, test_alert=False):
     due, release, expected = CHECKS[check]
     now = datetime.fromisoformat(due + "T06:00:00").replace(tzinfo=ET)
     rows = [
@@ -65,13 +65,18 @@ def fixture_test(check):
         feed["events"] = [other for other in rows if other is not row]
         if len(inspect(feed, check, now)) != 1:
             raise ValueError("Missing event fixture did not trigger a failure")
+    if test_alert:
+        raise SystemExit("TEST ALERT (simulated): " + inspect(feed, check, now)[0])
     print(f"{check}: complete and missing release fixtures passed")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", action="store_true")
+    parser.add_argument("--test-alert", action="store_true")
     args = parser.parse_args()
+    if args.test_alert:
+        fixture_test("january", test_alert=True)
     now = datetime.now(ET)
     due = [check for check, (day, _, _) in CHECKS.items() if day == et_day(now)]
     if args.test:
