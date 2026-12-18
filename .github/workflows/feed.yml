@@ -1,0 +1,25 @@
+name: NewsSight feed checks
+on:
+  schedule:
+    - cron: '50 5 15 1 *'
+      timezone: America/New_York
+    - cron: '50 5 13 3 *'
+      timezone: America/New_York
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify published calendar
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = workflow_dispatch ]; then
+            python3 check.py --test
+          else
+            python3 check.py
+          fi
